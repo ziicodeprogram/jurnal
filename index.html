@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Trading Bro</title>
+    <!-- Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Scrollbar */
+        .table-container::-webkit-scrollbar, .notes-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-thumb, .notes-scroll::-webkit-scrollbar-thumb {
+            background-color: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-200 font-sans p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header & Stats -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-blue-400 mb-6">📈 Jurnal Trading</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
+                    <p class="text-slate-400 text-sm">Total Entry</p>
+                    <p class="text-3xl font-bold text-white mt-1" id="stat-total">0</p>
+                </div>
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
+                    <p class="text-slate-400 text-sm">Winrate (%)</p>
+                    <p class="text-3xl font-bold text-green-400 mt-1" id="stat-winrate">0%</p>
+                </div>
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-lg">
+                    <p class="text-slate-400 text-sm">Total Keuntungan (USD/USC)</p>
+                    <p class="text-3xl font-bold text-blue-400 mt-1" id="stat-profit">0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid (Jurnal Entry) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            
+            <!-- Form Entry (Kiri) -->
+            <div class="lg:col-span-1">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg sticky top-8">
+                    <h2 class="text-xl font-semibold mb-4 text-white">Catat Entry Baru</h2>
+                    <form id="trading-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Pair (cth: XAUUSD)</label>
+                            <input type="text" id="pair" required class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 uppercase">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-1">Open Lot</label>
+                                <input type="number" id="lot" step="0.01" required class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-1">Jml. Layer</label>
+                                <input type="number" id="layer" required class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Metode / Setup</label>
+                            <input type="text" id="metode" required placeholder="SND, Fibonacci, dll" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">Keuntungan (+/-)</label>
+                            <input type="number" id="keuntungan" step="0.01" required placeholder="Gunakan min (-) jika Loss" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-200 mt-2">
+                            Simpan Jurnal
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabel History (Kanan) -->
+            <div class="lg:col-span-2">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg h-full">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-white">Sejarah Entry</h2>
+                        <button onclick="clearData()" class="text-sm text-red-400 hover:text-red-300">Hapus Semua Data</button>
+                    </div>
+                    
+                    <div class="overflow-x-auto table-container">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-slate-900 text-slate-300 text-sm uppercase">
+                                    <th class="p-3 rounded-tl-lg">No</th>
+                                    <th class="p-3">Pair</th>
+                                    <th class="p-3">Open Lot</th>
+                                    <th class="p-3">Layer</th>
+                                    <th class="p-3">Metode</th>
+                                    <th class="p-3">Keuntungan</th>
+                                    <th class="p-3 rounded-tr-lg">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="text-sm">
+                                <!-- Data Jurnal -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pembatas -->
+        <hr class="border-slate-700 mb-10">
+
+        <!-- Section Catatan & Trading Plan -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-yellow-400 mb-6">📝 Catatan & Evaluasi Trading</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Form Catatan (Kiri) -->
+                <div class="lg:col-span-1">
+                    <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
+                        <h3 class="text-lg font-semibold mb-4 text-white">Buat Catatan Baru</h3>
+                        <form id="note-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-1">Kategori Catatan</label>
+                                <select id="note-category" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-yellow-500">
+                                    <option value="Trading Plan">🎯 Trading Plan</option>
+                                    <option value="Kesalahan Trading">⚠️ Kesalahan Trading (Evaluasi)</option>
+                                    <option value="Jurnal Emosi">🧠 Jurnal Emosi/Psikologi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-1">Isi Catatan</label>
+                                <textarea id="note-content" required rows="4" placeholder="Misal: Jangan FOMO lagi kalau harga udah running jauh..." class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-yellow-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 rounded-lg transition duration-200 mt-2">
+                                Simpan Catatan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- List Catatan (Kanan) -->
+                <div class="lg:col-span-2">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 notes-scroll overflow-y-auto max-h-[500px] pr-2" id="notes-container">
+                        <!-- Card Catatan akan muncul di sini -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // === LOGIKA JURNAL ENTRY ===
+        let trades = JSON.parse(localStorage.getItem('tradingData')) || [];
+        const form = document.getElementById('trading-form');
+        const tableBody = document.getElementById('table-body');
+        const statTotal = document.getElementById('stat-total');
+        const statWinrate = document.getElementById('stat-winrate');
+        const statProfit = document.getElementById('stat-profit');
+
+        function updateUI() {
+            tableBody.innerHTML = '';
+            let totalProfit = 0;
+            let winCount = 0;
+
+            trades.forEach((trade, index) => {
+                const profit = parseFloat(trade.keuntungan);
+                totalProfit += profit;
+                if (profit > 0) winCount++;
+
+                const isProfit = profit >= 0;
+                const profitClass = isProfit ? 'text-green-400' : 'text-red-400';
+                const profitText = isProfit ? `+${profit.toFixed(2)}` : profit.toFixed(2);
+
+                const row = `
+                    <tr class="border-b border-slate-700 hover:bg-slate-750 transition duration-150">
+                        <td class="p-3 text-slate-400">${index + 1}</td>
+                        <td class="p-3 font-semibold text-white">${trade.pair}</td>
+                        <td class="p-3">${trade.lot}</td>
+                        <td class="p-3">${trade.layer}</td>
+                        <td class="p-3 text-slate-300">${trade.metode}</td>
+                        <td class="p-3 font-bold ${profitClass}">${profitText}</td>
+                        <td class="p-3">
+                            <button onclick="deleteTrade(${index})" class="bg-red-500/10 text-red-400 hover:bg-red-500/20 px-3 py-1 rounded">X</button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+
+            const totalTrades = trades.length;
+            const winrate = totalTrades > 0 ? ((winCount / totalTrades) * 100).toFixed(1) : 0;
+            
+            statTotal.innerText = totalTrades;
+            statWinrate.innerText = `${winrate}%`;
+            statWinrate.className = `text-3xl font-bold mt-1 ${winrate >= 50 ? 'text-green-400' : 'text-red-400'}`;
+            
+            statProfit.innerText = (totalProfit >= 0 ? '+' : '') + totalProfit.toFixed(2);
+            statProfit.className = `text-3xl font-bold mt-1 ${totalProfit >= 0 ? 'text-blue-400' : 'text-red-400'}`;
+
+            localStorage.setItem('tradingData', JSON.stringify(trades));
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newTrade = {
+                pair: document.getElementById('pair').value.toUpperCase(),
+                lot: document.getElementById('lot').value,
+                layer: document.getElementById('layer').value,
+                metode: document.getElementById('metode').value,
+                keuntungan: document.getElementById('keuntungan').value
+            };
+            trades.push(newTrade);
+            form.reset();
+            updateUI();
+        });
+
+        function deleteTrade(index) {
+            if(confirm('Yakin mau hapus data entry ini?')) {
+                trades.splice(index, 1);
+                updateUI();
+            }
+        }
+
+        function clearData() {
+            if(confirm('BAHAYA: Yakin mau hapus SEMUA riwayat entry lu?')) {
+                trades = [];
+                updateUI();
+            }
+        }
+
+
+        // === LOGIKA CATATAN & EVALUASI ===
+        let notes = JSON.parse(localStorage.getItem('tradingNotes')) || [];
+        const noteForm = document.getElementById('note-form');
+        const notesContainer = document.getElementById('notes-container');
+
+        function updateNotesUI() {
+            notesContainer.innerHTML = '';
+            
+            if(notes.length === 0) {
+                notesContainer.innerHTML = '<p class="text-slate-500 col-span-2 text-center mt-10">Belum ada catatan. Tambahkan di sebelah kiri.</p>';
+                return;
+            }
+
+            // Tampilkan catatan dari yang paling baru
+            const reversedNotes = [...notes].reverse();
+
+            reversedNotes.forEach((note, reversedIndex) => {
+                // Cari index asli untuk fitur hapus
+                const actualIndex = notes.length - 1 - reversedIndex; 
+                
+                // Menentukan warna border berdasarkan kategori
+                let borderColor = 'border-slate-600';
+                if(note.category === 'Trading Plan') borderColor = 'border-blue-500';
+                if(note.category === 'Kesalahan Trading') borderColor = 'border-red-500';
+                if(note.category === 'Jurnal Emosi') borderColor = 'border-purple-500';
+
+                const card = `
+                    <div class="bg-slate-800 p-5 rounded-xl border-l-4 ${borderColor} shadow-md relative group">
+                        <button onclick="deleteNote(${actualIndex})" class="absolute top-3 right-3 text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition">✕</button>
+                        <div class="text-xs text-slate-400 mb-2 flex justify-between pr-4">
+                            <span class="font-bold text-slate-300">${note.category}</span>
+                            <span>${note.date}</span>
+                        </div>
+                        <p class="text-sm text-slate-200 whitespace-pre-line">${note.content}</p>
+                    </div>
+                `;
+                notesContainer.insertAdjacentHTML('beforeend', card);
+            });
+
+            localStorage.setItem('tradingNotes', JSON.stringify(notes));
+        }
+
+        noteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Generate Tanggal Otomatis
+            const today = new Date();
+            const dateString = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            const newNote = {
+                category: document.getElementById('note-category').value,
+                content: document.getElementById('note-content').value,
+                date: dateString
+            };
+
+            notes.push(newNote);
+            noteForm.reset();
+            updateNotesUI();
+        });
+
+        function deleteNote(index) {
+            if(confirm('Hapus catatan ini?')) {
+                notes.splice(index, 1);
+                updateNotesUI();
+            }
+        }
+
+        // Initialize UI saat web dibuka
+        updateUI();
+        updateNotesUI();
+    </script>
+</body>
+</html>
